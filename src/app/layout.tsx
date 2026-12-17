@@ -26,6 +26,7 @@ import "./globals.css";
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
+  style: ["normal", "italic"],
   variable: "--font-archivo",
   display: "swap",
 });
@@ -97,7 +98,8 @@ export default async function RootLayout({
             <Header role={role} />
             <VerrouLocal actif={role !== "public"} />
 
-            <div className="flex min-h-screen flex-col">
+            {/* Le contenu se decale de la largeur du rail sur grand ecran. */}
+            <div className="flex min-h-screen flex-col lg:pl-[var(--rail)]">
               <PageTransition>
                 <main className="flex-1">{children}</main>
                 <Footer />

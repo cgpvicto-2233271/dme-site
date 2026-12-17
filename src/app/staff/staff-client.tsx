@@ -1,12 +1,13 @@
 "use client";
 
+import { EntetePage, Titre } from "@/components/arene/entete";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "@/components/LanguageContext";
 import { ContactDiscord } from "@/components/ContactDiscord";
 import { FONDATION, RECRUTEURS } from "@/lib/marque";
-import { fadeUp, stagger, viewport } from "@/lib/motion";
+import { fadeUp, viewport } from "@/lib/motion";
 
 type Copy = { fr: string; en: string };
 
@@ -169,45 +170,37 @@ export function StaffClient() {
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
       {/* ── Ouverture ────────────────────────────────────────────────── */}
-      <section className="shell pb-16 pt-[clamp(8rem,16vh,10rem)]">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible" className="max-w-[46rem]">
-          <motion.p variants={fadeUp(0, 16)} className="text-[15px] font-semibold text-[color:var(--red-lift)]">
-            {lang === "en" ? `Est. ${FONDATION} · Phase two` : `Est. ${FONDATION} · Deuxième phase`}
-          </motion.p>
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display mt-4">
-            {lang === "en" ? "A new leadership." : "Une nouvelle direction."}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {lang === "en"
-              ? "DME is entering its second phase. Five people, one owner per file, and a steady pace: we structure and professionalise step by step, rather than promising too much, too fast."
-              : "DME entre dans sa deuxième phase. Cinq personnes, un responsable par dossier, et un rythme tenable : on se structure et on se professionnalise par paliers solides, plutôt que de promettre trop, trop vite."}
-          </motion.p>
-        </motion.div>
-      </section>
+      <EntetePage
+        ligne={lang === "en" ? `Est. ${FONDATION} · Phase two` : `Est. ${FONDATION} · Deuxième phase`}
+        titre={lang === "en" ? "A new leadership." : "Une nouvelle direction."}
+        texte={
+          lang === "en"
+            ? "DME is entering its second phase. Five people, one owner per file, and a steady pace: we structure and professionalise step by step, rather than promising too much, too fast."
+            : "DME entre dans sa deuxième phase. Cinq personnes, un responsable par dossier, et un rythme tenable : on se structure et on se professionnalise par paliers solides, plutôt que de promettre trop, trop vite."
+        }
+      />
 
       {/* ── La direction ─────────────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {DIRECTION.map((m, i) => (
             <Reveal key={m.pseudo} delay={(i % 2) * 0.06}>
               <article className="surface flex h-full flex-col p-6 md:p-8">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-[clamp(1.6rem,2.6vw,2.1rem)] font-semibold leading-none tracking-[-0.03em]">{m.pseudo}</h2>
+                    <h2 className="monument monument-md">{m.pseudo}</h2>
                     {m.nom ? <p className="mt-2 text-[14px] text-[color:var(--t-3)]">{m.nom}</p> : null}
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[rgba(225,25,45,0.12)] text-[17px] font-bold text-[color:var(--red-lift)]">
-                    {m.pseudo.charAt(0)}
-                  </span>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-[color:var(--red)] text-[22px] font-black" aria-hidden>{m.pseudo.charAt(0).toUpperCase()}</span>
                 </div>
                 <div className="mt-6 border-l-2 border-[color:var(--red)] pl-4">
-                  <p className="text-[16px] font-semibold text-[color:var(--t-1)]">{pick(m.titre, lang)}</p>
-                  <p className="mt-0.5 text-[14px] text-[color:var(--red-lift)]">{pick(m.perimetre, lang)}</p>
+                  <p className="ligne !text-[10px] !text-[color:var(--t-1)]">{pick(m.titre, lang)}</p>
+                  <p className="mt-1.5 text-[14px] text-[color:var(--red-lift)]">{pick(m.perimetre, lang)}</p>
                 </div>
                 <p className="mt-5 text-[15px] leading-relaxed text-[color:var(--t-2)]">{pick(m.mission, lang)}</p>
                 <ul className="mt-auto flex flex-wrap gap-2 pt-6">
                   {m.dossiers.map((d) => (
-                    <li key={d.fr} className="rounded-full border border-[color:var(--line-2)] px-3 py-1 text-[13px] text-[color:var(--t-2)]">
+                    <li key={d.fr} className="border border-[color:var(--line-2)] px-3 py-1.5 text-[13px] text-[color:var(--t-2)]">
                       {pick(d, lang)}
                     </li>
                   ))}
@@ -235,13 +228,12 @@ export function StaffClient() {
 
       {/* ── Comment on fonctionne ────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal className="mb-10 md:mb-14">
-          <h2 className="h-section">{lang === "en" ? "How we work." : "Comment on fonctionne."}</h2>
-        </Reveal>
-        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+        <Titre ligne={lang === "en" ? "Principles" : "Principes"} titre={lang === "en" ? "How we work." : "Comment on fonctionne."} />
+        <div className="grid gap-6 md:grid-cols-3 lg:gap-8">
           {PRINCIPES.map((p, i) => (
             <Reveal key={p.titre.fr} delay={i * 0.06} className="surface p-6 md:p-8">
-              <h3 className="h-card">{pick(p.titre, lang)}</h3>
+              <p className="monument text-[clamp(2.4rem,4vw,3.4rem)] !leading-none !text-[color:var(--red)]">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="h-card mt-5">{pick(p.titre, lang)}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--t-2)]">{pick(p.texte, lang)}</p>
             </Reveal>
           ))}
@@ -252,7 +244,8 @@ export function StaffClient() {
       <section id="postes" className="shell scroll-mt-24 pb-[clamp(4.5rem,9vw,8rem)]">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
           <Reveal>
-            <h2 className="h-section">{lang === "en" ? "We're building the team." : "On bâtit l'équipe."}</h2>
+            <p className="ligne ligne-red">{lang === "en" ? "Open positions" : "Postes ouverts"}</p>
+            <h2 className="h-section mt-4">{lang === "en" ? "We're building the team." : "On bâtit l'équipe."}</h2>
             <p className="lede mt-5">
               {lang === "en"
                 ? "The roles we're opening to support our growth. Volunteer, remote-friendly, with real responsibility from day one."
@@ -265,7 +258,7 @@ export function StaffClient() {
           <Reveal delay={0.06} className="surface divide-y divide-[color:var(--line)] overflow-hidden">
             {POSTES.map((poste) => (
               <p key={poste.fr} className="flex items-center gap-4 px-6 py-4 text-[15px] md:px-8">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--red)]" aria-hidden />
+                <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[color:var(--red)]" aria-hidden />
                 {pick(poste, lang)}
               </p>
             ))}

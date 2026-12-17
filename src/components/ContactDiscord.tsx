@@ -43,7 +43,7 @@ export function ContactDiscord({ recruteur, intro, message, courriel }: Props) {
         <button
           type="button"
           onClick={() => copier("pseudo", recruteur.discord)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[color:var(--line-2)] px-4 text-[14px] font-semibold transition-colors hover:border-[color:var(--red)]"
+          className="pill-ghost !min-h-11 !gap-2 !px-4 !text-[11px] hover:!border-[color:var(--red)]"
           aria-label={lang === "en" ? `Copy the Discord username ${recruteur.discord}` : `Copier le pseudo Discord ${recruteur.discord}`}
         >
           Discord · @{recruteur.discord}
@@ -56,7 +56,7 @@ export function ContactDiscord({ recruteur, intro, message, courriel }: Props) {
         {courriel ? (
           <a
             href={`mailto:${courriel}?subject=${encodeURIComponent(lignes[0] ?? "")}&body=${encodeURIComponent(lignes.slice(1).join("\n"))}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[color:var(--line-2)] px-4 text-[14px] font-semibold transition-colors hover:border-[color:var(--red)]"
+            className="pill-ghost !min-h-11 !gap-2 !px-4 !text-[11px] hover:!border-[color:var(--red)]"
           >
             <Mail className="h-4 w-4 text-[color:var(--t-3)]" aria-hidden />
             {courriel}
@@ -64,11 +64,11 @@ export function ContactDiscord({ recruteur, intro, message, courriel }: Props) {
         ) : null}
       </div>
 
-      <div className="relative rounded-2xl border border-[color:var(--line)] bg-black/30 px-4 pb-3 pt-3">
+      <div className="m-plaque relative border border-[color:var(--line)] px-4 pb-3 pt-3">
         <button
           type="button"
           onClick={() => copier("message", texte)}
-          className="absolute right-2 top-2 inline-flex min-h-8 items-center gap-1.5 rounded-full px-2.5 text-[12px] text-[color:var(--t-3)] transition-colors hover:text-[color:var(--t-1)]"
+          className="absolute right-2 top-2 inline-flex min-h-8 items-center gap-1.5 px-2.5 text-[12px] text-[color:var(--t-3)] transition-colors hover:text-[color:var(--t-1)]"
         >
           {copie === "message" ? <Check className="h-3.5 w-3.5 text-[color:var(--red)]" aria-hidden /> : <CopyIcon className="h-3.5 w-3.5" aria-hidden />}
           {copie === "message" ? (lang === "en" ? "Copied" : "Copié") : lang === "en" ? "Copy" : "Copier"}
@@ -81,7 +81,7 @@ export function ContactDiscord({ recruteur, intro, message, courriel }: Props) {
         </ul>
       </div>
 
-      <a href={DISCORD_SERVEUR} target="_blank" rel="noopener noreferrer" className="pill min-h-11 self-start text-[14px]">
+      <a href={DISCORD_SERVEUR} target="_blank" rel="noopener noreferrer" className="pill !min-h-11 self-start !text-[11px]">
         {lang === "en" ? "Open our Discord" : "Ouvrir notre Discord"}
         <ArrowUpRight className="h-4 w-4" aria-hidden />
       </a>

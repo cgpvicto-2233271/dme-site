@@ -65,7 +65,7 @@ export default function RocketLeaguePage() {
         fr: "De 1800 à 2000+ MMR. Scrims réguliers, encadrement staff, objectif tournois compétitifs.",
         en: "From 1800 to 2000+ MMR. Regular scrims, staff support, competitive tournament goals.",
       }}
-      heroImage="/medias/commun/banner-rocketleague.png"
+      image={{ src: "/medias/commun/banner-rocketleague.webp", alt: "Rocket League" }}
       stats={[
         { value: "04", label: { fr: "Rosters actifs", en: "Active rosters" } },
         { value: "12", label: { fr: "Joueurs",        en: "Players"        } },

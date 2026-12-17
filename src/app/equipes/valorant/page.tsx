@@ -34,8 +34,7 @@ export default function ValorantPage() {
         fr: "Un roster, des rôles clairs, préparation sérieuse. DME Valorant reste propre sous pression.",
         en: "One roster, clear roles, serious prep. DME Valorant stays clean under pressure.",
       }}
-      heroImage="/medias/valorant/roster-contenders.webp"
-      heroRatio="16 / 9"
+      image={{ src: "/medias/valorant/roster-contenders.webp", alt: "Le roster Valorant de DME" }}
       stats={[
         { value: "01", label: { fr: "Roster", en: "Roster"  } },
         { value: "06", label: { fr: "Joueurs", en: "Players" } },

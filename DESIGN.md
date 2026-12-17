@@ -1,77 +1,90 @@
 # DESIGN — DME
 
-> **Direction retenue : LA CHAMBRE.** Composé des trois concepts proposés.
-> Les versions antérieures (titre/carte, puis knockout typographique) servent
-> d'anti-références.
+> **Direction retenue : L'ARÈNE** (décembre 2026).
+> Référence : **esportsworldcup.com**, adapté en sombre. Les affiches 2026
+> (`docs/design/planche-2026-12/`) donnent l'ambiance des rendus 3D, jamais la
+> mise en page.
+> Anti-références : tout décor 3D imité en CSS (couloirs, plinthes, lettres
+> extrudées en couches — essayé, rejeté), la sobriété Revio, La Chambre WebGL.
 
-## Le monde
+## Le principe
 
-Le site n'est pas une page, c'est un **volume qu'on traverse**.
+**Un seul moment cinéma, puis de la structure.**
 
-Trois couches qui n'en font qu'une :
+1. **Le hero** est un vrai rendu 3D : le blason DME modélisé et rendu dans
+   Blender (Cycles), en boucle vidéo. C'est le seul endroit spectaculaire.
+2. **Tout le reste** est un système de cartes net, comme EWC : grotesque très
+   grasse, cartes arrondies, vraies photos (LAN, maillots, rosters), grilles de
+   logos, cartes de résultats « Position #1 ».
 
-1. **La Chambre** — une scène WebGL persistante. Brume exponentielle, noir
-   absolu, et **une seule source de lumière : le rouge DME**. Le défilement
-   ne fait pas glisser du contenu : il avance la caméra dans l'espace.
-2. **Le Monolithe** — la marque comme objet physique. Un volume de métal aux
-   arêtes rouges, suspendu dans la chambre. C'est lui que la lumière sculpte.
-3. **Le Terminal** — le cadre HUD. Coins de visée, index des stations, sonde
-   de profondeur. Il rend la profondeur lisible ; sans lui on ne sait pas où
-   l'on est. Le rouge y est un **état** : la station courante.
+Le spectacle vient des **visuels réels** (rendus, photos), jamais du code qui
+imite de la matière.
 
-**Le rouge n'est pas peint sur la page — c'est ce qui la révèle.** Tout ce
-qu'on voit est visible parce qu'une lampe rouge l'éclaire. C'est la différence
-entre une direction de marque et une couleur d'accent.
+## Le hero 3D — pipeline Blender
 
-## Les six stations
+Sources dans `docs/design/blender/` :
+- `silhouette.svg`, `rouge.svg`, `argent.svg` : les trois couches du logo,
+  vectorisées avec potrace depuis `public/logo/logo-dme.png`.
+- `hero.py` : construit la scène (couches extrudées en escalier — laque noire,
+  métal rouge, chrome —, éclats d'obsidienne, brume volumétrique, bandes de
+  studio pour les reflets, contre-jours rouges) et rend.
 
-`entree` → `roster` → `palmares` → `portes` → `diffusion` → `sortie`
+```bash
+blender -b -P docs/design/blender/hero.py -- --mode still --out <dossier> --w 1920 --h 1080 --samples 200
+blender -b -P docs/design/blender/hero.py -- --mode anim  --out <dossier> --w 1600 --h 900  --samples 64 --frames 144
+```
 
-Chacune a une composition propre. Aucune n'est réutilisée.
+Sorties servies : `public/medias/hero/blason.webp` (affiche, repli
+`prefers-reduced-motion`) et `public/medias/hero/blason.mp4` (boucle de 6 s).
 
-## Contrat technique
+## Navigation
 
-- **Three.js brut**, pas React Three Fiber. R3F 9.7 exige `react <19.3` et le
-  projet est en 19.3 ; R3F se branche sur les internes du réconciliateur, un
-  écart de version casse réellement. Une scène + une boucle n'ont besoin ni de
-  graphe déclaratif ni de réconciliation.
-- **Le canvas est décoratif** (`aria-hidden`). Tout le contenu réel vit dans
-  le DOM au-dessus : le référencement, le bilingue et les formulaires ne
-  dépendent jamais de WebGL.
-- **Dégradations** : pas de WebGL → la page reste lisible ; petit écran →
-  qualité réduite (900 particules au lieu de 2 600) ; onglet caché → la boucle
-  s'arrête ; `prefers-reduced-motion` → **une image fixe**, pas le néant.
-- Démontage complet : géométries, matériaux et renderer sont libérés.
+Rail vertical à gauche sur grand écran (`--rail: 104px`), icône + mot, la
+langue et la connexion en bas — comme EWC. Barre en haut + menu plein écran
+sur mobile. Le contenu est décalé de `lg:pl-[var(--rail)]` dans le layout.
+
+## Composants (`src/components/arene/`)
+
+| Composant | Rôle |
+|---|---|
+| `HeroAccueil` | Vidéo du blason, « DeathMark Esport », D·M·E en premier |
+| `EntetePage` | En-tête des pages : badge, titre, texte, actions, photo arrondie, chiffres |
+| `Titre` | Titre de section + sous-titre + action à droite |
+| `CarteProgramme` | Roster : photo, logo du jeu en blanc, circuit, joueurs |
+| `LogoJeu` | Logo officiel passé en blanc, ou logotype écrit |
+
+## Type
+
+**Archivo seule** (variable en largeur). Titres en 800, casse de phrase, serrés
+(`-0.03em`). Le cri du hero (`.cri`) : 900 italique, largeur 125, capitales.
+Étiquettes (`.ligne`) : 12px, 800, capitales, `0.06em`.
 
 ## Couleur
 
 ```
---ink      #030303   noir absolu
---panel    #0a0a0a   surfaces
---red      #e1192d   la lumière
---red-deep #8e0f1c   pressé, filets secondaires
+fond      #0a0a0b
+surface   #141416  / #1b1b1e / #232327
+filet     rgba(255,255,255,.07) / .13
+rouge     #e1192d  — badges, boutons principaux, montants, rang 1
 ```
+Le rouge joue le rôle de l'or d'EWC : un accent, pas un fond.
 
-Texte : `.94` / `.62` / `.42` / `.26`.
+## Formes
 
-## Type
-
-| Rôle | Police | Usage |
-|---|---|---|
-| Monument | **Anton** | `.monument` — titres de station, tracking −0.04em |
-| Corps | **Inter** | Lecture, mesure 65–75ch |
-| Donnée | **IBM Plex Mono** | HUD, scores, rangs, dates. `tabular-nums` |
+- Cartes : rayon 20px (`--r-lg`), bordure 1px, survol = -4px + bordure plus claire.
+- Boutons : rayon 14px, capitales grasses. `.pill` rouge, `.pill-ghost` gris, `.pill-blanc`.
+- Badges : rayon 6px (`.badge`, `.badge-sombre`, `.badge-contour`).
+- Pied de page : `.filet-feu` (dégradé rouge → orange) au-dessus.
 
 ## Interdits
 
-- **Eyebrow / kicker au-dessus d'un titre.** Ferme.
-- **« Titre à gauche + carte à droite ».** Anti-référence.
-- Grille de cartes identiques comme structure de page.
-- Ruban défilant en guise de section.
-- Texte en dégradé, glow décoratif, glass sans raison.
+- Imiter de la 3D en CSS (perspective, couches, `preserve-3d`) : un vrai rendu ou rien.
+- Afficher une affiche de la planche telle quelle.
+- Texte en dégradé, glow décoratif, glassmorphism.
 - Emoji comme icône — Lucide uniquement.
-- Violet, pastel, bleu dominant.
+- Inventer un résultat : tout vient de `hall-of-fame/_data.ts`.
 
 ## Motion
 
-Tout vient de `@/lib/motion`. Zéro courbe en dur dans le projet.
+Discrète : fondu + 18px à l'entrée, zoom lent des images au survol. Tout vient
+de `@/lib/motion`.

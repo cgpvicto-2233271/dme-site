@@ -72,8 +72,8 @@ export default function ShopPage() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
-            <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/70 px-3.5 py-1.5 text-[13px] font-semibold backdrop-blur-sm">
-              <span className="status-dot rounded-full" aria-hidden />
+            <span className="ligne absolute left-4 top-4 inline-flex items-center gap-2 bg-black/75 px-3.5 py-2 !text-[10px] !text-white backdrop-blur-sm">
+              <span className="status-dot rotate-45" aria-hidden />
               {lang === "en" ? "Coming soon" : "Bientôt disponible"}
             </span>
           </motion.figure>
@@ -98,10 +98,10 @@ export default function ShopPage() {
         </div>
 
         <motion.div variants={stagger(0.08, 0.1)} initial="hidden" animate="visible">
-          <motion.p variants={fadeUp(0, 16)} className="text-[15px] font-semibold text-[color:var(--red-lift)]">
+          <motion.p variants={fadeUp(0, 16)} className="ligne ligne-red">
             {lang === "en" ? "The DME shop" : "La boutique DME"}
           </motion.p>
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display mt-3">
+          <motion.h1 variants={fadeUp(0, 20)} className="monument monument-page mt-5">
             {lang === "en" ? "Wear the jersey." : "Porte le maillot."}
           </motion.h1>
           <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
@@ -113,7 +113,7 @@ export default function ShopPage() {
           <motion.ul variants={fadeUp(0, 20)} className="mt-8 space-y-3">
             {DETAILS.map((d) => (
               <li key={d.fr} className="flex items-start gap-3 text-[15px] text-[color:var(--t-2)]">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[rgba(225,25,45,0.14)]">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center border border-[color:var(--line-red)] bg-[rgba(225,25,45,0.14)]">
                   <Check className="h-3 w-3 text-[color:var(--red-lift)]" aria-hidden />
                 </span>
                 {pick(d, lang)}
@@ -135,33 +135,35 @@ export default function ShopPage() {
 
       {/* ── A venir et commandes de groupe ───────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           <Reveal className="surface flex h-full flex-col p-6 md:p-10">
-            <h2 className="h-card">{lang === "en" ? "Next in the collection." : "La suite de la collection."}</h2>
+            <p className="ligne ligne-red">{lang === "en" ? "Coming" : "À venir"}</p>
+            <h2 className="h-card mt-4">{lang === "en" ? "Next in the collection." : "La suite de la collection."}</h2>
             <p className="mt-2 text-[15px] text-[color:var(--t-2)]">
               {lang === "en" ? "In preparation, after the jersey." : "En préparation, après le maillot."}
             </p>
             <ul className="mt-6 flex flex-wrap gap-2">
               {A_VENIR.map((a) => (
-                <li key={a.fr} className="rounded-full border border-[color:var(--line-2)] px-4 py-2 text-[14px] text-[color:var(--t-2)]">
+                <li key={a.fr} className="ligne border border-[color:var(--line-2)] px-4 py-2.5 !text-[10px]">
                   {pick(a, lang)}
                 </li>
               ))}
             </ul>
           </Reveal>
           <Reveal delay={0.06} className="surface flex h-full flex-col p-6 md:p-10">
-            <h2 className="h-card">{lang === "en" ? "Ordering for a team or an event?" : "Une commande pour une équipe ou un événement ?"}</h2>
+            <p className="ligne ligne-red">{lang === "en" ? "Groups" : "Groupes"}</p>
+            <h2 className="h-card mt-4">{lang === "en" ? "Ordering for a team or an event?" : "Une commande pour une équipe ou un événement ?"}</h2>
             <p className="mt-2 text-[15px] text-[color:var(--t-2)]">
               {lang === "en"
                 ? "Group orders and custom requests go straight to the staff."
                 : "Les commandes de groupe et les demandes sur mesure passent directement par le staff."}
             </p>
             <div className="mt-auto flex flex-wrap gap-3 pt-8">
-              <a href={commandeGroupe} className="pill min-h-11 text-[14px]">
+              <a href={commandeGroupe} className="pill">
                 {lang === "en" ? "Email the staff" : "Écrire au staff"}
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
               </a>
-              <Link href="/contact" className="pill-ghost min-h-11 text-[14px]">
+              <Link href="/contact" className="pill-ghost">
                 {lang === "en" ? "Other questions" : "Autres questions"}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>

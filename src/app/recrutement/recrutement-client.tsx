@@ -1,6 +1,7 @@
 "use client";
 
-import { VisuelAffiche } from "@/components/VisuelAffiche";
+import { EntetePage, Titre } from "@/components/arene/entete";
+import { LogoJeu } from "@/components/arene/logo-jeu";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -145,52 +146,54 @@ export function RecrutementClient() {
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
       {/* ── Ouverture ────────────────────────────────────────────────── */}
-      <section className="shell pb-14 pt-[clamp(8rem,16vh,10rem)]">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible" className="max-w-[48rem]">
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display">
-            {lang === "en" ? "Join a DME roster." : "Rejoins un roster DME."}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {lang === "en"
-              ? "Pick your game and send one complete direct message on Discord to the person in charge of that roster. No form: a real person reads every application."
-              : "Choisis ton jeu et envoie un message privé complet sur Discord au responsable du roster. Pas de formulaire : chaque candidature est lue par une vraie personne."}
-          </motion.p>
-          <motion.ol variants={fadeUp(0, 20)} className="mt-8 flex flex-wrap gap-2">
+      <EntetePage
+        ligne={lang === "en" ? "Tryouts · Open" : "Recrutement · Ouvert"}
+        image={{ src: "/medias/lan/ets-2026-concentration.webp", alt: lang === "en" ? "DME players focused mid-match" : "Joueurs DME concentrés en plein match" }}
+        titre={lang === "en" ? "Join a DME roster." : "Rejoins un roster DME."}
+        texte={
+          lang === "en"
+            ? "Pick your game and send one complete direct message on Discord to the person in charge of that roster. No form: a real person reads every application."
+            : "Choisis ton jeu et envoie un message privé complet sur Discord au responsable du roster. Pas de formulaire : chaque candidature est lue par une vraie personne."
+        }
+        bas={
+          <motion.ol variants={stagger(0.08, 0.3)} initial="hidden" animate="visible" className="grid grid-cols-3 gap-x-6 lg:max-w-[52rem] lg:gap-x-10">
             {ETAPES.map((e, i) => (
-              <li key={e.fr} className="inline-flex items-center gap-2 rounded-full border border-[color:var(--line-2)] py-1.5 pl-1.5 pr-4 text-[14px]">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-[color:var(--red)] text-[12px] font-bold">{i + 1}</span>
-                {pick(e, lang)}
-              </li>
+              <motion.li key={e.fr} variants={fadeUp(0, 14)} className="fiche">
+                <span className="monument text-[clamp(2rem,3.4vw,2.8rem)] !leading-none !text-[color:var(--red)]">{String(i + 1).padStart(2, "0")}</span>
+                <span className="ligne mt-3 block !text-[10px] !text-[color:var(--t-1)]">{pick(e, lang)}</span>
+              </motion.li>
             ))}
           </motion.ol>
-        </motion.div>
-      </section>
+        }
+      />
 
       {/* ── Les candidatures ─────────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 lg:grid-cols-3 lg:gap-4">
+        <div className="grid gap-6 lg:grid-cols-3 lg:gap-8">
           {PROGRAMMES.map((prog, i) => {
             const candidature = CANDIDATURES[prog.href];
             return (
               <Reveal key={prog.href} delay={i * 0.06}>
                 <article className="surface flex h-full flex-col overflow-hidden">
-                  <div className="relative aspect-[4/3] overflow-hidden">
-                    {prog.image ? (
-                      <VisuelAffiche src={prog.image} position={prog.cadrage} zoom={prog.zoom} sizes="(min-width: 1024px) 33vw, 100vw" />
-                    ) : null}
+                  <div
+                    className="relative grid aspect-[16/9] place-items-center overflow-hidden"
+                    style={{ background: "radial-gradient(60% 50% at 50% 0%, rgba(236,231,224,0.12), transparent 70%), radial-gradient(70% 45% at 50% 100%, rgba(225,25,45,0.24), transparent 70%)" }}
+                  >
+                    <span className="m-brique absolute inset-0 opacity-25 [mask-image:linear-gradient(180deg,#000,transparent)]" aria-hidden />
+                    <LogoJeu prog={prog} className="relative h-12 text-[28px]" />
                   </div>
-                  <div className="flex flex-1 flex-col p-6 md:p-8">
-                    <h2 className="h-card">{prog.jeu}</h2>
-                    <p className="mt-1 text-[14px] text-[color:var(--t-3)]">{prog.roster} · {pick(prog.circuit, lang)}</p>
+                  <div className="flex flex-1 flex-col border-t border-[color:var(--line)] p-6 md:p-8">
+                    <p className="ligne ligne-red !text-[10px]">{prog.roster} · {pick(prog.circuit, lang)}</p>
+                    <h2 className="monument monument-md mt-3">{prog.jeu}</h2>
                     {candidature ? (
                       <>
                         <p className="mt-4 text-[15px] leading-relaxed text-[color:var(--t-2)]">{pick(candidature.exigences, lang)}</p>
                         <div className="mt-6">
-                          <p className="text-[13px] font-semibold text-[color:var(--t-3)]">{lang === "en" ? "What we expect from you" : "Ce qu'on attend de toi"}</p>
+                          <p className="ligne !text-[10px]">{lang === "en" ? "What we expect from you" : "Ce qu'on attend de toi"}</p>
                           <ul className="mt-2.5 space-y-2">
                             {candidature.attentes.map((point) => (
                               <li key={point.fr} className="flex items-center gap-3 text-[15px] text-[color:var(--t-1)]">
-                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--red)]" aria-hidden />
+                                <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[color:var(--red)]" aria-hidden />
                                 {pick(point, lang)}
                               </li>
                             ))}
@@ -217,13 +220,12 @@ export function RecrutementClient() {
 
       {/* ── Ce qu'on regarde ─────────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal className="mb-10 md:mb-14">
-          <h2 className="h-section">{lang === "en" ? "What we actually look at." : "Ce qu'on regarde vraiment."}</h2>
-        </Reveal>
-        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+        <Titre ligne={lang === "en" ? "Selection" : "La sélection"} titre={lang === "en" ? "What we actually look at." : "Ce qu'on regarde vraiment."} />
+        <div className="grid gap-6 md:grid-cols-3 lg:gap-8">
           {CRITERES.map((c, i) => (
             <Reveal key={c.titre.fr} delay={i * 0.06} className="surface p-6 md:p-8">
-              <h3 className="h-card">{pick(c.titre, lang)}</h3>
+              <p className="monument text-[clamp(2.4rem,4vw,3.4rem)] !leading-none !text-[color:var(--red)]">{String(i + 1).padStart(2, "0")}</p>
+              <h3 className="h-card mt-5">{pick(c.titre, lang)}</h3>
               <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--t-2)]">{pick(c.texte, lang)}</p>
             </Reveal>
           ))}
@@ -232,7 +234,7 @@ export function RecrutementClient() {
 
       {/* ── Benevoles et questions ───────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           <Reveal className="surface flex h-full flex-col p-6 md:p-10">
             <h2 className="h-card">{lang === "en" ? "Not a player? Join the staff." : "Pas joueur ? Rejoins le staff."}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[color:var(--t-2)]">

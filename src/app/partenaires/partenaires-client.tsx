@@ -1,5 +1,6 @@
 "use client";
 
+import { EntetePage, Titre } from "@/components/arene/entete";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -7,7 +8,7 @@ import { ArrowRight, Clapperboard, Mail, MapPin, Shirt, Trophy } from "lucide-re
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "@/components/LanguageContext";
 import { DISTINCTION, EMAIL_CONTACT, PARTENAIRES_OFFICIELS } from "@/lib/marque";
-import { fadeUp, stagger, transition, viewport } from "@/lib/motion";
+import { fadeUp, viewport } from "@/lib/motion";
 
 type Copy = { fr: string; en: string };
 type Props = { cashprize: number; titresLan: number };
@@ -92,20 +93,17 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
       {/* ── Ouverture ────────────────────────────────────────────────── */}
-      <section className="shell grid items-center gap-12 pb-16 pt-[clamp(8rem,16vh,10rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible">
-          <motion.p variants={fadeUp(0, 16)} className="text-[15px] font-semibold text-[color:var(--red-lift)]">
-            {lang === "en" ? "Partnerships" : "Partenariats"}
-          </motion.p>
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display mt-3">
-            {lang === "en" ? "Let's build Québec excellence together." : "Bâtissons l'excellence québécoise ensemble."}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {lang === "en"
-              ? "We look for partners who share our values and want to grow with a young, demanding organisation. Every partnership is built to measure."
-              : "Nous cherchons des partenaires qui partagent nos valeurs et veulent grandir avec une organisation jeune et exigeante. Chaque partenariat est construit sur mesure."}
-          </motion.p>
-          <motion.div variants={fadeUp(0, 20)} className="mt-9 flex flex-wrap gap-3">
+      <EntetePage
+        ligne={lang === "en" ? "Partnerships" : "Partenariats"}
+        image={{ src: "/medias/lan/ets-2026-celebration.webp", alt: lang === "en" ? "The DME team celebrates on stage at LAN ÉTS 2026" : "L'équipe DME célèbre sur scène à la LAN ÉTS 2026" }}
+        titre={lang === "en" ? "Let's build Québec excellence together." : "Bâtissons l'excellence québécoise ensemble."}
+        texte={
+          lang === "en"
+            ? "We look for partners who share our values and want to grow with a young, demanding organisation. Every partnership is built to measure."
+            : "Nous cherchons des partenaires qui partagent nos valeurs et veulent grandir avec une organisation jeune et exigeante. Chaque partenariat est construit sur mesure."
+        }
+        actions={
+          <>
             <a href={mailto} className="pill">
               {lang === "en" ? "Write to us" : "Nous écrire"}
               <ArrowRight className="h-4 w-4" aria-hidden />
@@ -113,33 +111,16 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
             <Link href="/#histoire" className="pill-ghost">
               {lang === "en" ? "Our story" : "Notre histoire"}
             </Link>
-          </motion.div>
-        </motion.div>
-
-        <motion.figure
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...transition.cinematic, delay: 0.2 }}
-          className="surface relative aspect-[3/2] overflow-hidden"
-        >
-          <Image
-            src="/medias/lan/ets-2026-celebration.webp"
-            alt={lang === "en" ? "DME players celebrate on stage at LAN ÉTS 2026" : "Les joueurs DME célèbrent sur scène à la LAN ÉTS 2026"}
-            fill
-            priority
-            unoptimized
-            sizes="(min-width: 1024px) 760px, 100vw"
-            className="object-cover"
-          />
-        </motion.figure>
-      </section>
+          </>
+        }
+      />
 
       {/* ── Partenaire officiel ──────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 md:grid-cols-[1.4fr_1fr] lg:gap-4">
+        <div className="grid gap-6 md:grid-cols-[1.4fr_1fr] lg:gap-8">
           {PARTENAIRES_OFFICIELS.map((p) => (
             <Reveal key={p.nom} className="surface flex flex-col justify-between gap-10 p-6 md:p-10">
-              <p className="text-[15px] font-semibold text-[color:var(--t-3)]">{lang === "en" ? "Official partner" : "Partenaire officiel"}</p>
+              <p className="ligne ligne-red">{lang === "en" ? "Official partner" : "Partenaire officiel"}</p>
               <div className="relative h-20 w-full max-w-[340px]">
                 <Image src={p.logo} alt={p.nom} fill sizes="340px" className="object-contain object-left" />
               </div>
@@ -149,9 +130,9 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
             </Reveal>
           ))}
           <Reveal delay={0.06} className="surface flex flex-col justify-between gap-10 p-6 md:p-10">
-            <p className="text-[15px] font-semibold text-[color:var(--t-3)]">{lang === "en" ? "Recognition" : "Distinction"}</p>
+            <p className="ligne ligne-red">{lang === "en" ? "Recognition" : "Distinction"}</p>
             <div>
-              <p className="text-[clamp(1.6rem,2.6vw,2.2rem)] font-semibold leading-tight tracking-[-0.03em]">{pick(DISTINCTION.titre, lang)}</p>
+              <p className="monument monument-md">{pick(DISTINCTION.titre, lang)}</p>
               <p className="mt-2 text-[15px] text-[color:var(--red-lift)]">{DISTINCTION.par}</p>
             </div>
           </Reveal>
@@ -160,10 +141,8 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
 
       {/* ── Pourquoi DME ─────────────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal className="mb-10 md:mb-14">
-          <h2 className="h-section">{lang === "en" ? "Why DME." : "Pourquoi DME."}</h2>
-        </Reveal>
-        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+        <Titre ligne={lang === "en" ? "The case" : "L'argumentaire"} titre={lang === "en" ? "Why DME." : "Pourquoi DME."} />
+        <div className="grid gap-6 md:grid-cols-3 lg:gap-8">
           {raisons.map((r, i) => (
             <Reveal key={r.titre.fr} delay={i * 0.06} className="surface p-6 md:p-8">
               <h3 className="h-card">{pick(r.titre, lang)}</h3>
@@ -175,15 +154,13 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
 
       {/* ── Ce qu'on construit ensemble ──────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal className="mb-10 md:mb-14">
-          <h2 className="h-section">{lang === "en" ? "What we build together." : "Ce qu'on construit ensemble."}</h2>
-        </Reveal>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        <Titre ligne={lang === "en" ? "Formats" : "Formats"} titre={lang === "en" ? "What we build together." : "Ce qu'on construit ensemble."} />
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {FORMATS.map((f, i) => {
             const Icone = f.icone;
             return (
               <Reveal key={f.titre.fr} delay={i * 0.05} className="surface p-6 md:p-8">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[rgba(225,25,45,0.12)]">
+                <span className="m-plaque grid h-12 w-12 place-items-center border border-[color:var(--line-2)]">
                   <Icone className="h-5 w-5 text-[color:var(--red-lift)]" aria-hidden />
                 </span>
                 <h3 className="h-card mt-6">{pick(f.titre, lang)}</h3>
@@ -196,16 +173,12 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
 
       {/* ── Comment ca se passe ──────────────────────────────────────── */}
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <Reveal className="mb-10 md:mb-14">
-          <h2 className="h-section">{lang === "en" ? "How it works." : "Comment ça se passe."}</h2>
-        </Reveal>
-        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
+        <Titre ligne={lang === "en" ? "The process" : "Le déroulé"} titre={lang === "en" ? "How it works." : "Comment ça se passe."} />
+        <div className="grid gap-6 md:grid-cols-3 lg:gap-8">
           {ETAPES.map((e, i) => (
             <Reveal key={e.titre.fr} delay={i * 0.06} className="surface p-6 md:p-8">
               <div>
-                <span className="text-[clamp(2.5rem,4vw,3.5rem)] font-bold leading-none tracking-[-0.05em] text-[color:var(--red)]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                <span className="monument text-[clamp(2.4rem,4vw,3.4rem)] !leading-none !text-[color:var(--red)]">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="h-card mt-6">{pick(e.titre, lang)}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-[color:var(--t-2)]">{pick(e.texte, lang)}</p>
               </div>
@@ -223,6 +196,7 @@ export function PartenairesClient({ cashprize, titresLan }: Props) {
             aria-hidden
           />
           <div className="relative">
+            <Image src="/logo/logo-dme.png" alt="" width={160} height={160} className="mx-auto mb-8 w-[clamp(110px,12vw,160px)] h-auto" />
             <h2 className="h-section mx-auto max-w-[20ch]">
               {lang === "en" ? "Tell us about your goals." : "Parlez-nous de vos objectifs."}
             </h2>

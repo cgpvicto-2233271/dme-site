@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { achievements, GAME_LABELS, type Achievement, type GameKey } from "@/app/hall-of-fame/_data";
+import { achievements, GAME_LABELS, rangDe, type Achievement, type GameKey } from "@/app/hall-of-fame/_data";
 import { useLang, type Lang } from "@/components/LanguageContext";
 import { fadeUp, viewport } from "@/lib/motion";
 
@@ -51,17 +51,8 @@ function pick(copy: Copy, lang: Lang) {
   return lang === "en" ? copy.en : copy.fr;
 }
 
-function rankScore(item: Achievement) {
-  const h = clean(`${item.titre} ${item.badge ?? ""} ${item.sousTitre}`).toLowerCase();
-  if (h.includes("1re") || h.includes("1er") || h.includes("1st") || h.includes("champion")) return 1;
-  if (h.includes("2e") || h.includes("2nd") || h.includes("finaliste")) return 2;
-  if (h.includes("3e") || h.includes("3rd") || h.includes("podium")) return 3;
-  if (h.includes("top 8")) return 8;
-  if (h.includes("top 18")) return 18;
-  if (h.includes("top 38")) return 38;
-  if (h.includes("top 256")) return 256;
-  return 99;
-}
+/* Le rang vient de la source unique du palmares. */
+const rankScore = rangDe;
 
 function BannerPlaceholder() {
   return (

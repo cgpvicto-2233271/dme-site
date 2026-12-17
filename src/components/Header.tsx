@@ -1,102 +1,73 @@
 "use client";
 
-import { VisuelAffiche } from "./VisuelAffiche";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ArrowUpRight, LogOut, Shield } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  Globe,
+  Handshake,
+  Home,
+  LogIn,
+  LogOut,
+  Mail,
+  Radio,
+  Shield,
+  ShoppingBag,
+  Trophy,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLang, type Lang } from "./LanguageContext";
-import { achievements } from "@/app/hall-of-fame/_data";
-import { DEVISE, FONDATION, MISSION, SIGLE } from "@/lib/marque";
 import { PROGRAMMES } from "@/lib/programmes";
+import { DISCORD_SERVEUR } from "@/lib/marque";
 import { fadeUp, stagger, transition } from "@/lib/motion";
+import { CarteProgramme } from "./arene/carte-programme";
 
 export type RoleAcces = "joueur" | "staff" | "coach" | "pending_staff" | "public";
 
 type Props = { role: RoleAcces };
 type Copy = { fr: string; en: string };
-type Lien = { href: string; label: Copy; note?: Copy; externe?: boolean };
+type Entree = { href: string; label: Copy; icone: LucideIcon };
 
-/* Les liens visibles dans la barre sur grand ecran. */
-const BARRE: Lien[] = [
-  { href: "/equipes", label: { fr: "Équipes", en: "Teams" } },
-  { href: "/hall-of-fame", label: { fr: "Palmarès", en: "Record" } },
-  { href: "/staff", label: { fr: "Direction", en: "Leadership" } },
-  { href: "/recrutement", label: { fr: "Recrutement", en: "Tryouts" } },
-  { href: "/shop", label: { fr: "Boutique", en: "Shop" } },
-];
-
-/* Le menu complet, range par intention. */
-const GROUPES: { titre: Copy; liens: Lien[] }[] = [
-  {
-    titre: { fr: "Compétition", en: "Competition" },
-    liens: [
-      {
-        href: "/hall-of-fame",
-        label: { fr: "Palmarès", en: "Record" },
-        note: { fr: `${achievements.length} résultats publiés`, en: `${achievements.length} published results` },
-      },
-      { href: "/recrutement", label: { fr: "Recrutement", en: "Tryouts" }, note: { fr: "Tests ouverts", en: "Tryouts open" } },
-      { href: "/equipes", label: { fr: "Équipes", en: "Teams" }, note: { fr: "LoL · Valorant · CS2", en: "LoL · Valorant · CS2" } },
-    ],
-  },
-  {
-    titre: { fr: "Organisation", en: "Organisation" },
-    liens: [
-      { href: "/staff", label: { fr: "Direction", en: "Leadership" }, note: { fr: "Qui dirige DME", en: "Who runs DME" } },
-      { href: "/partenaires", label: { fr: "Partenariats", en: "Partnerships" }, note: { fr: "Devenir partenaire", en: "Become a partner" } },
-      { href: "/contact", label: { fr: "Contact", en: "Contact" }, note: { fr: "Nous écrire", en: "Write to us" } },
-    ],
-  },
-  {
-    titre: { fr: "Communauté", en: "Community" },
-    liens: [
-      { href: "/shop", label: { fr: "Boutique", en: "Shop" }, note: { fr: "Maillots et merch", en: "Jerseys and merch" } },
-      { href: "/social", label: { fr: "Réseaux", en: "Socials" }, note: { fr: "Twitch · X · Instagram", en: "Twitch · X · Instagram" } },
-      { href: "https://discord.gg/Zu4FP5pU9M", label: { fr: "Discord", en: "Discord" }, note: { fr: "Rejoindre le serveur", en: "Join the server" }, externe: true },
-    ],
-  },
+/* Le rail, comme celui d'EWC : une icone et un mot par destination. */
+const ENTREES: Entree[] = [
+  { href: "/", label: { fr: "Accueil", en: "Home" }, icone: Home },
+  { href: "/equipes", label: { fr: "Équipes", en: "Teams" }, icone: Users },
+  { href: "/hall-of-fame", label: { fr: "Palmarès", en: "Record" }, icone: Trophy },
+  { href: "/recrutement", label: { fr: "Recrutement", en: "Tryouts" }, icone: UserPlus },
+  { href: "/staff", label: { fr: "Direction", en: "Leadership" }, icone: Building2 },
+  { href: "/partenaires", label: { fr: "Partenaires", en: "Partners" }, icone: Handshake },
+  { href: "/shop", label: { fr: "Boutique", en: "Shop" }, icone: ShoppingBag },
+  { href: "/social", label: { fr: "Réseaux", en: "Socials" }, icone: Radio },
+  { href: "/contact", label: { fr: "Contact", en: "Contact" }, icone: Mail },
 ];
 
 const pick = (copy: Copy, lang: Lang) => (lang === "en" ? copy.en : copy.fr);
+const estCourant = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
 export default function Header({ role }: Props) {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const { lang, setLang } = useLang();
   const [ouvert, setOuvert] = useState(false);
-  const [defile, setDefile] = useState(false);
-  const [masque, setMasque] = useState(false);
   const declencheur = useRef<HTMLButtonElement>(null);
   const panneau = useRef<HTMLDivElement>(null);
 
   const isConnected = role !== "public";
   const canScout = role === "staff" || role === "coach";
   const fermer = useCallback(() => setOuvert(false), []);
+  const basculerLangue = () => setLang(lang === "fr" ? "en" : "fr");
 
-  /* Fond pose des qu'on quitte le haut de page ; la barre s'efface en
-     descendant et revient en remontant. */
-  useEffect(() => {
-    let precedent = window.scrollY;
-    const onScroll = () => {
-      const courant = window.scrollY;
-      setDefile(courant > 24);
-      setMasque(courant > 160 && courant > precedent);
-      precedent = courant;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  /* Verrouille le scroll, piege le focus, rend le focus au declencheur. */
+  /* Menu mobile : verrouille le scroll, piege le focus, rend le focus au declencheur. */
   useEffect(() => {
     if (!ouvert) return;
     document.body.style.overflow = "hidden";
-
-    const premier = panneau.current?.querySelector<HTMLElement>("a, button");
-    premier?.focus();
+    panneau.current?.querySelector<HTMLElement>("a, button")?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -105,9 +76,7 @@ export default function Header({ role }: Props) {
         return;
       }
       if (event.key !== "Tab" || !panneau.current) return;
-      const focusables = panneau.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
+      const focusables = panneau.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
       if (focusables.length === 0) return;
       const debut = focusables[0];
       const fin = focusables[focusables.length - 1];
@@ -119,7 +88,6 @@ export default function Header({ role }: Props) {
         debut.focus();
       }
     };
-
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
@@ -134,80 +102,93 @@ export default function Header({ role }: Props) {
     router.refresh();
   }, [router]);
 
-  const fondBarre = defile || ouvert;
+  const entrees: Entree[] = canScout
+    ? [...ENTREES, { href: "/scouting/lol", label: { fr: "Scouting", en: "Scouting" }, icone: Shield }]
+    : ENTREES;
 
   return (
     <>
-      {/* ── Barre ──────────────────────────────────────────────────────── */}
-      <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,border-color] duration-300 ${
-          fondBarre
-            ? "border-[color:var(--line)] bg-[rgba(3,3,3,0.82)] backdrop-blur-xl"
-            : "border-transparent bg-transparent"
-        } ${masque && !ouvert ? "-translate-y-full" : "translate-y-0"}`}
+      {/* ── Rail (grand ecran) ─────────────────────────────────────────── */}
+      <aside
+        className="fixed inset-y-0 left-0 z-50 hidden w-[var(--rail)] flex-col border-r border-[color:var(--stroke)] bg-[#0d0d0f] lg:flex"
+        aria-label={lang === "en" ? "Main navigation" : "Navigation principale"}
       >
-        <div className="shell flex h-[72px] items-center justify-between gap-6">
-          <Link href="/" onClick={fermer} className="flex items-center gap-3" aria-label="DME, accueil">
-            <Image src="/logo/logo-dme.png" alt="" width={34} height={34} priority className="h-[34px] w-[34px] object-contain" />
-            <span className="flex flex-col leading-none">
-              <span className="text-[18px] font-bold tracking-[-0.02em]">DME</span>
-              <span className="mt-1 hidden text-[11.5px] text-[color:var(--t-3)] sm:block">{DEVISE}</span>
-            </span>
-          </Link>
-
-          <nav aria-label={lang === "en" ? "Main" : "Principale"} className="hidden items-center gap-1 xl:flex">
-            {BARRE.map((lien) => {
-              const courant = pathname.startsWith(lien.href);
+        <Link href="/" className="grid h-[92px] shrink-0 place-items-center" aria-label="DME, accueil">
+          <Image src="/logo/logo-dme.png" alt="" width={54} height={54} priority className="h-[54px] w-[54px] object-contain" />
+        </Link>
+        <nav className="no-scrollbar flex-1 overflow-y-auto">
+          <ul>
+            {entrees.map(({ href, label, icone: Icone }) => {
+              const courant = estCourant(pathname, href);
               return (
-                <Link
-                  key={lien.href}
-                  href={lien.href}
-                  aria-current={courant ? "page" : undefined}
-                  className={`rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
-                    courant ? "bg-white/[0.07] text-white" : "text-[color:var(--t-2)] hover:text-white"
-                  }`}
-                >
-                  {pick(lien.label, lang)}
-                </Link>
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={courant ? "page" : undefined}
+                    className={`group relative flex flex-col items-center gap-1.5 px-2 py-3.5 text-center transition-colors ${
+                      courant ? "bg-[color:var(--surface-2)] text-white" : "text-[color:var(--t-2)] hover:bg-[color:var(--surface)] hover:text-white"
+                    }`}
+                  >
+                    {courant ? <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-[color:var(--red)]" aria-hidden /> : null}
+                    <Icone className={`h-[22px] w-[22px] ${courant ? "text-[color:var(--red)]" : ""}`} strokeWidth={1.8} aria-hidden />
+                    <span className="text-[11px] font-bold leading-tight">{pick(label, lang)}</span>
+                  </Link>
+                </li>
               );
             })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/partenaires"
-              onClick={fermer}
-              className="hidden h-11 items-center rounded-full bg-[color:var(--red)] px-5 text-[15px] font-semibold transition-colors hover:bg-[color:var(--red-lift)] md:inline-flex"
-            >
-              {lang === "en" ? "Partner with us" : "Devenir partenaire"}
-            </Link>
+          </ul>
+        </nav>
+        <div className="shrink-0 border-t border-[color:var(--stroke)]">
+          <button
+            type="button"
+            onClick={basculerLangue}
+            className="flex w-full flex-col items-center gap-1.5 py-3.5 text-[color:var(--t-2)] transition-colors hover:bg-[color:var(--surface)] hover:text-white"
+            aria-label={lang === "en" ? "Passer en français" : "Switch to English"}
+          >
+            <Globe className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+            <span className="text-[11px] font-bold">{lang === "en" ? "English" : "Français"}</span>
+          </button>
+          {isConnected ? (
             <button
-              ref={declencheur}
               type="button"
-              onClick={() => setOuvert((v) => !v)}
-              aria-expanded={ouvert}
-              aria-controls="dme-menu"
-              className="flex h-11 items-center gap-2.5 rounded-full border border-[color:var(--line-2)] pl-5 pr-4 text-[15px] font-medium transition-colors hover:border-white/30"
+              onClick={() => void logout()}
+              className="flex w-full flex-col items-center gap-1.5 bg-[color:var(--surface-2)] py-4 text-white transition-colors hover:bg-[color:var(--surface-3)]"
             >
-              {ouvert ? (lang === "en" ? "Close" : "Fermer") : "Menu"}
-              <span className="flex h-2.5 w-4 flex-col justify-between" aria-hidden>
-                <span
-                  className={`h-[1.5px] w-full origin-center bg-current transition-transform duration-300 ${
-                    ouvert ? "translate-y-[4.5px] rotate-45" : ""
-                  }`}
-                />
-                <span
-                  className={`h-[1.5px] w-full origin-center bg-current transition-transform duration-300 ${
-                    ouvert ? "-translate-y-[4.5px] -rotate-45" : ""
-                  }`}
-                />
-              </span>
+              <LogOut className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+              <span className="text-[11px] font-bold">{lang === "en" ? "Sign out" : "Sortir"}</span>
             </button>
-          </div>
+          ) : (
+            <Link
+              href="/connexion"
+              className="flex w-full flex-col items-center gap-1.5 bg-[color:var(--red)] py-4 text-white transition-colors hover:bg-[color:var(--red-lift)]"
+            >
+              <LogIn className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+              <span className="text-[11px] font-bold">{lang === "en" ? "Login" : "Connexion"}</span>
+            </Link>
+          )}
+        </div>
+      </aside>
+
+      {/* ── Barre (petit ecran) ────────────────────────────────────────── */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[color:var(--stroke)] bg-[#0d0d0f]/95 backdrop-blur-xl lg:hidden">
+        <div className="flex h-16 items-center justify-between px-4">
+          <Link href="/" onClick={fermer} className="flex items-center gap-2.5" aria-label="DME, accueil">
+            <Image src="/logo/logo-dme.png" alt="" width={36} height={36} priority className="h-9 w-9 object-contain" />
+            <span className="text-[17px] font-extrabold tracking-[-0.02em]">DME</span>
+          </Link>
+          <button
+            ref={declencheur}
+            type="button"
+            onClick={() => setOuvert((v) => !v)}
+            aria-expanded={ouvert}
+            aria-controls="dme-menu"
+            className="pill-ghost !min-h-10 !px-4"
+          >
+            {ouvert ? (lang === "en" ? "Close" : "Fermer") : "Menu"}
+          </button>
         </div>
       </header>
 
-      {/* ── Menu plein ecran ───────────────────────────────────────────── */}
       <AnimatePresence>
         {ouvert ? (
           <motion.div
@@ -220,194 +201,64 @@ export default function Header({ role }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={transition.quick}
-            className="fixed inset-0 z-40 overflow-y-auto bg-[color:var(--ink)] pt-[72px]"
+            className="fixed inset-0 z-40 overflow-y-auto bg-[color:var(--bg)] pt-16 lg:hidden"
             data-lenis-prevent
           >
-            <div className="shell grid gap-10 py-10 lg:grid-cols-[1.6fr_1fr] lg:gap-14 lg:py-12">
-              <motion.div variants={stagger(0.04, 0.04)} initial="hidden" animate="visible">
-                {/* Nos equipes */}
-                <motion.div variants={fadeUp(0, 14)} className="flex items-end justify-between gap-4">
-                  <p className="text-[15px] font-semibold text-[color:var(--t-3)]">{lang === "en" ? "Our teams" : "Nos équipes"}</p>
-                  <Link href="/equipes" onClick={fermer} className="group inline-flex items-center gap-1.5 text-[14px] text-[color:var(--t-2)] hover:text-white">
-                    {lang === "en" ? "All teams" : "Toutes les équipes"}
-                    <ArrowRight className="h-3.5 w-3.5 text-[color:var(--red)] transition-transform group-hover:translate-x-0.5" aria-hidden />
-                  </Link>
-                </motion.div>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  {PROGRAMMES.map((prog) => (
-                    <motion.div key={prog.href} variants={fadeUp(0, 14)}>
+            <motion.div variants={stagger(0.04, 0.04)} initial="hidden" animate="visible" className="px-4 py-6">
+              <motion.ul variants={fadeUp(0, 12)} className="grid grid-cols-3 gap-2">
+                {entrees.map(({ href, label, icone: Icone }) => {
+                  const courant = estCourant(pathname, href);
+                  return (
+                    <li key={href}>
                       <Link
-                        href={prog.href}
+                        href={href}
                         onClick={fermer}
-                        className="surface lift group flex h-full items-center gap-4 overflow-hidden p-3 sm:flex-col sm:items-stretch sm:p-0"
-                      >
-                        <span className="relative block h-16 w-20 shrink-0 overflow-hidden rounded-[12px] sm:h-auto sm:w-auto sm:rounded-none sm:aspect-[4/3]">
-                          {prog.image ? (
-                            <VisuelAffiche src={prog.image} position={prog.cadrage} zoom={prog.zoom} sizes="(min-width: 640px) 280px, 80px" />
-                          ) : (
-                            <span
-                              className="absolute inset-0 grid place-items-center text-[20px] font-bold tracking-[-0.04em] text-white/25 sm:text-[34px]"
-                              style={{ background: "radial-gradient(80% 90% at 50% 110%, rgba(225,25,45,0.35), #141414 70%)" }}
-                              aria-hidden
-                            >
-                              {prog.court}
-                            </span>
-                          )}
-                        </span>
-                        <span className="block sm:px-5 sm:py-4">
-                          <span className="flex items-center gap-2 text-[17px] font-semibold">
-                            {prog.jeu}
-                            {prog.nouveau ? (
-                              <span className="rounded-full bg-[color:var(--red)] px-2 py-0.5 text-[11px] font-semibold">
-                                {lang === "en" ? "New" : "Nouveau"}
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="mt-0.5 block text-[13px] text-[color:var(--t-3)]">{prog.roster}</span>
-                        </span>
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Groupes */}
-                <div className="mt-10 grid gap-8 border-t border-[color:var(--line)] pt-8 sm:grid-cols-3">
-                  {GROUPES.map((groupe) => (
-                    <motion.div key={groupe.titre.fr} variants={fadeUp(0, 14)}>
-                      <p className="text-[15px] font-semibold text-[color:var(--t-3)]">{pick(groupe.titre, lang)}</p>
-                      <ul className="mt-4 space-y-4">
-                        {groupe.liens.map((lien) => {
-                          const contenu = (
-                            <>
-                              <span className="flex items-center gap-1.5 text-[22px] font-semibold leading-tight tracking-[-0.02em] text-white/85 transition-colors group-hover:text-white">
-                                {pick(lien.label, lang)}
-                                {lien.externe ? <ArrowUpRight className="h-4 w-4 text-[color:var(--t-3)]" aria-hidden /> : null}
-                              </span>
-                              {lien.note ? <span className="mt-0.5 block text-[13px] text-[color:var(--t-3)]">{pick(lien.note, lang)}</span> : null}
-                            </>
-                          );
-                          return (
-                            <li key={lien.label.fr}>
-                              {lien.externe ? (
-                                <a href={lien.href} target="_blank" rel="noopener noreferrer" className="group block">
-                                  {contenu}
-                                </a>
-                              ) : (
-                                <Link
-                                  href={lien.href}
-                                  onClick={fermer}
-                                  aria-current={pathname.startsWith(lien.href) ? "page" : undefined}
-                                  className="group block"
-                                >
-                                  {contenu}
-                                </Link>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </motion.div>
-                  ))}
-                </div>
-
-                {/* Compte et langue */}
-                <motion.div
-                  variants={fadeUp(0, 14)}
-                  className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-[color:var(--line)] pt-6"
-                >
-                  {canScout ? (
-                    <>
-                      <Link
-                        href="/scouting/lol"
-                        onClick={fermer}
-                        className="flex items-center gap-1.5 text-[15px] text-[color:var(--red-lift)] transition-opacity hover:opacity-75"
-                      >
-                        <Shield className="h-3.5 w-3.5" aria-hidden />
-                        Scouting
-                      </Link>
-                      <Link
-                        href="/coaching"
-                        onClick={fermer}
-                        className="flex items-center gap-1.5 text-[15px] text-[color:var(--red-lift)] transition-opacity hover:opacity-75"
-                      >
-                        <Shield className="h-3.5 w-3.5" aria-hidden />
-                        {lang === "en" ? "Tools" : "Outils"}
-                      </Link>
-                    </>
-                  ) : null}
-                  {isConnected ? (
-                    <button
-                      type="button"
-                      onClick={() => void logout()}
-                      className="flex items-center gap-1.5 text-[15px] text-[color:var(--t-2)] transition-colors hover:text-white"
-                    >
-                      <LogOut className="h-3.5 w-3.5" aria-hidden />
-                      {lang === "en" ? "Sign out" : "Déconnexion"}
-                    </button>
-                  ) : (
-                    <Link href="/connexion" onClick={fermer} className="text-[15px] text-[color:var(--t-2)] transition-colors hover:text-white">
-                      {lang === "en" ? "Member login" : "Connexion membres"}
-                    </Link>
-                  )}
-
-                  <div
-                    className="ml-auto flex overflow-hidden rounded-full border border-[color:var(--line-2)]"
-                    role="group"
-                    aria-label={lang === "en" ? "Language" : "Langue"}
-                  >
-                    {(["fr", "en"] as const).map((choix) => (
-                      <button
-                        key={choix}
-                        type="button"
-                        onClick={() => setLang(choix)}
-                        aria-pressed={lang === choix}
-                        className={`h-9 px-4 text-[13px] font-semibold uppercase transition-colors ${
-                          lang === choix ? "bg-[color:var(--red)] text-white" : "text-[color:var(--t-3)] hover:text-white"
+                        aria-current={courant ? "page" : undefined}
+                        className={`flex flex-col items-center gap-2 rounded-[var(--r-md)] px-2 py-4 text-center ${
+                          courant ? "bg-[color:var(--surface-2)] text-white" : "bg-[color:var(--surface)] text-[color:var(--t-2)]"
                         }`}
                       >
-                        {choix}
-                      </button>
-                    ))}
+                        <Icone className={`h-6 w-6 ${courant ? "text-[color:var(--red)]" : ""}`} strokeWidth={1.8} aria-hidden />
+                        <span className="text-[12px] font-bold">{pick(label, lang)}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </motion.ul>
+
+              <motion.p variants={fadeUp(0, 12)} className="ligne mt-8">
+                {lang === "en" ? "Our rosters" : "Nos rosters"}
+              </motion.p>
+              <motion.div variants={fadeUp(0, 12)} className="mt-3 grid gap-3">
+                {PROGRAMMES.map((prog) => (
+                  <div key={prog.href} onClick={fermer}>
+                    <CarteProgramme prog={prog} compacte />
                   </div>
-                </motion.div>
+                ))}
               </motion.div>
 
-              {/* Qui on est */}
-              <motion.aside
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...transition.reveal, delay: 0.1 }}
-                className="surface self-start overflow-hidden"
-              >
-                <div className="relative aspect-[16/9]">
-                  <Image
-                    src="/medias/lan/ets-2026-equipe.webp"
-                    alt={lang === "en" ? "The DME roster at LAN ÉTS 2026" : "Le roster DME à la LAN ÉTS 2026"}
-                    fill
-                    unoptimized
-                    sizes="(min-width: 1024px) 560px, 100vw"
-                    className="object-cover"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-black/65 px-3 py-1 text-[13px] font-semibold backdrop-blur-sm">
-                    Est. {FONDATION} · Québec
-                  </span>
-                </div>
-                <div className="p-6 md:p-8">
-                  <p className="text-[18px] font-semibold leading-snug tracking-[-0.015em]">{pick(MISSION, lang)}</p>
-                  <ul className="mt-6 space-y-4">
-                    {SIGLE.map((s) => (
-                      <li key={s.lettre} className="flex gap-4">
-                        <span className="w-6 shrink-0 text-[22px] font-bold leading-none text-[color:var(--red)]">{s.lettre}</span>
-                        <span>
-                          <span className="block text-[15px] font-semibold">{s.mot}</span>
-                          <span className="mt-1 block text-[14px] leading-relaxed text-[color:var(--t-3)]">{pick(s.sens, lang)}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.aside>
-            </div>
+              <motion.div variants={fadeUp(0, 12)} className="mt-8 grid grid-cols-2 gap-2">
+                <button type="button" onClick={basculerLangue} className="pill-ghost">
+                  <Globe className="h-4 w-4" aria-hidden />
+                  {lang === "en" ? "Français" : "English"}
+                </button>
+                {isConnected ? (
+                  <button type="button" onClick={() => void logout()} className="pill-ghost">
+                    <LogOut className="h-4 w-4" aria-hidden />
+                    {lang === "en" ? "Sign out" : "Sortir"}
+                  </button>
+                ) : (
+                  <Link href="/connexion" onClick={fermer} className="pill">
+                    <LogIn className="h-4 w-4" aria-hidden />
+                    {lang === "en" ? "Login" : "Connexion"}
+                  </Link>
+                )}
+                <a href={DISCORD_SERVEUR} target="_blank" rel="noopener noreferrer" className="pill-ghost col-span-2">
+                  Discord
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+              </motion.div>
+            </motion.div>
           </motion.div>
         ) : null}
       </AnimatePresence>

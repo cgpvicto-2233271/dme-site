@@ -1,12 +1,13 @@
 "use client";
 
+import { EntetePage } from "@/components/arene/entete";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Handshake, Mail, MessageSquare, Newspaper, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "@/components/LanguageContext";
 import { EMAIL_CONTACT } from "@/lib/marque";
-import { fadeUp, stagger, viewport } from "@/lib/motion";
+import { fadeUp, viewport } from "@/lib/motion";
 
 type Copy = { fr: string; en: string };
 
@@ -63,34 +64,29 @@ export function ContactClient() {
 
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
-      <section className="shell pb-14 pt-[clamp(8rem,16vh,10rem)]">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible" className="max-w-[48rem]">
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display">
-            {lang === "en" ? "Contact us." : "Nous joindre."}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {lang === "en"
-              ? "One address, one Discord, and real people behind both. Pick the door that fits."
-              : "Une adresse, un Discord, et de vraies personnes derrière les deux. Choisis la porte qui te correspond."}
-          </motion.p>
-          <motion.a
-            variants={fadeUp(0, 20)}
-            href={`mailto:${EMAIL_CONTACT}`}
-            className="mt-8 inline-flex items-center gap-2 text-[clamp(1.1rem,2vw,1.4rem)] font-semibold text-white"
-          >
-            <Mail className="h-5 w-5 text-[color:var(--red)]" aria-hidden />
+      <EntetePage
+        ligne={lang === "en" ? "Contact" : "Contact"}
+        titre={lang === "en" ? "Contact us." : "Nous joindre."}
+        texte={
+          lang === "en"
+            ? "One address, one Discord, and real people behind both. Pick the door that fits."
+            : "Une adresse, un Discord, et de vraies personnes derrière les deux. Choisis la porte qui te correspond."
+        }
+        actions={
+          <a href={`mailto:${EMAIL_CONTACT}`} className="pill">
+            <Mail className="h-4 w-4" aria-hidden />
             {EMAIL_CONTACT}
-          </motion.a>
-        </motion.div>
-      </section>
+          </a>
+        }
+      />
 
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
-        <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:gap-8">
           {ROUTES.map((route, i) => {
             const Icone = route.icone;
             const contenu = (
               <>
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-[rgba(225,25,45,0.12)]">
+                <span className="m-plaque grid h-12 w-12 place-items-center border border-[color:var(--line-2)]">
                   <Icone className="h-5 w-5 text-[color:var(--red-lift)]" aria-hidden />
                 </span>
                 <span className="h-card mt-6 block">{pick(route.titre, lang)}</span>

@@ -1,6 +1,7 @@
 # DME — Creative Web Dev References
 
-> **Direction artistique** : voir `DESIGN.md` (monde visuel, trois lois, interdits).
+> **Direction artistique** : voir `DESIGN.md` — L'ARÈNE (référence esportsworldcup.com, en sombre).
+> Hero = vrai rendu Blender du blason (`docs/design/blender/`). Jamais de 3D imitée en CSS.
 > **Verite produit** : voir `PRODUCT.md`.
 
 ## ⚡ Philosophy
@@ -116,6 +117,7 @@ gsap.ticker.lagSmoothing(0);
 | `NumberTicker` | `src/components/ui/number-ticker.tsx` | Compteur anime, formatage deterministe |
 | `ButtonLink` | `src/components/ui/button.tsx` | Lien bouton, tons primary/secondary/ghost |
 | `PageTransition` | `src/components/PageTransition.tsx` | AnimatePresence par pathname |
+| Arène | `src/components/arene/` | HeroAccueil, EntetePage, Titre, CarteProgramme, LogoJeu — voir `DESIGN.md` |
 
 > `RevealText`, `SpotlightCard`, `MagneticButton` et `SectionHeader` existent sur
 > disque mais ne sont importes nulle part. Les reutiliser ou les supprimer —
@@ -153,7 +155,7 @@ src/
 - **Sections** : utiliser `.section-py`, `.section-px`, `.container` pour la cohérence
 - **Grilles** : `.grid-1px` pour les grilles à séparateurs 1px (style Linear)
 - **Labels** : `.text-label` (font-mono, uppercase, red/65) — pattern signature DME
-- **Fonts** : **Archivo** variable en largeur pour tout (display ET corps) — la largeur
+- **Fonts** : **Archivo** variable en largeur pour tout le site public (titres 800, cri `.cri` 900 italique) — la largeur
   est un axe (`--wdth-affiche: 62`, `--wdth-corps: 100`, `--wdth-label: 125`), pas une
   police. **Martian Mono** (variable en largeur) réservée aux données des outils internes.
   Anton, Bebas, Inter, IBM Plex, Manrope, Abolition : tous retirés (voir
@@ -171,8 +173,8 @@ src/
 - `tsconfig.json` : `"ignoreDeprecations": "5.0"` — ne pas changer en "6.0"
 - Curseur custom : rendu côté client uniquement, inactif sur `pointer: coarse`
 - Lenis : ne pas ajouter de second RAF loop — GSAP ticker est le seul driver
-- **Pas de 3D** : la direction retenue (L'AFFICHE, `docs/design/concepts-2026-09.md`)
-  l'exclut. `three` a été retiré. R3F est de toute façon incompatible : il exige
+- **3D = rendus Blender** (`docs/design/blender/hero.py`, Blender 5.3 installé). Jamais de 3D imitée en CSS. Pas de WebGL :
+  `three` a été retiré, et R3F est incompatible : il exige
   `react <19.3` et se branche sur les internes du réconciliateur
 - **`middleware.ts` n'existe plus** : Next 16 l'a renommé `src/proxy.ts` (export `proxy`)
 - **Lint** : `npm run lint` = `eslint .` (flat config). Les règles du React Compiler

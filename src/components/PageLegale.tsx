@@ -1,10 +1,9 @@
 "use client";
 
+import { EntetePage } from "@/components/arene/entete";
 import Link from "next/link";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "./LanguageContext";
-import { fadeUp, stagger } from "@/lib/motion";
 
 type Copy = { fr: string; en: string };
 
@@ -32,19 +31,7 @@ export function PageLegale({ titre, intro, miseAJour, sections }: Props) {
 
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
-      <section className="shell pb-12 pt-[clamp(8rem,16vh,10rem)]">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible" className="max-w-[48rem]">
-          <motion.p variants={fadeUp(0, 16)} className="text-[15px] font-semibold text-[color:var(--red-lift)]">
-            {pick(miseAJour, lang)}
-          </motion.p>
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display mt-3">
-            {pick(titre, lang)}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {pick(intro, lang)}
-          </motion.p>
-        </motion.div>
-      </section>
+      <EntetePage ligne={pick(miseAJour, lang)} titre={pick(titre, lang)} texte={pick(intro, lang)} />
 
       <section className="shell grid gap-10 pb-[clamp(4.5rem,9vw,8rem)] lg:grid-cols-[260px_1fr] lg:gap-16">
         <nav aria-label={lang === "en" ? "Contents" : "Sommaire"} className="hidden lg:block">
@@ -62,7 +49,7 @@ export function PageLegale({ titre, intro, miseAJour, sections }: Props) {
         <div className="max-w-[72ch]">
           {sections.map((s, i) => (
             <article key={s.titre.fr} id={`section-${i + 1}`} className="scroll-mt-28 border-t border-[color:var(--line)] py-10 first:border-t-0 first:pt-0">
-              <h2 className="text-[clamp(1.35rem,2vw,1.7rem)] font-semibold tracking-[-0.02em]">
+              <h2 className="h-card !text-[clamp(1.2rem,1.8vw,1.5rem)]">
                 <span className="mr-3 text-[color:var(--red-lift)]">{i + 1}.</span>
                 {pick(s.titre, lang)}
               </h2>
@@ -89,7 +76,7 @@ export function Liste({ items }: { items: ReactNode[] }) {
     <ul className="space-y-2">
       {items.map((item, i) => (
         <li key={i} className="flex gap-3">
-          <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--red)]" aria-hidden />
+          <span className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rotate-45 bg-[color:var(--red)]" aria-hidden />
           <span>{item}</span>
         </li>
       ))}

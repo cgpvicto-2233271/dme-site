@@ -34,8 +34,57 @@ export const GAME_LABELS: Record<GameKey, string> = {
    sont plus affiches nulle part. */
 export const JEUX_ARCHIVES: readonly GameKey[] = ["rocket-league", "marvel-rivals"];
 
+/* Taux $ US -> $ CA applique aux gains publies en dollars americains
+   (Liquipedia). Fixe et documente : un taux du jour ferait bouger les totaux
+   d'un build a l'autre. Reference : decembre 2026. */
+const USD_CAD = 1.38;
+
+function cad(usd: number): string {
+  const montant = String(Math.round(usd * USD_CAD)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return `${montant} $`;
+}
+
 /* ===== Données ===== */
 const tousLesResultats: Achievement[] = [
+
+  // ================================================================
+  // Automne 2026, LoL — source : Liquipedia (DeathMark E-Sports)
+  // ================================================================
+  {
+    id:          "na-premier-s1-2nd",
+    titre:       "ESClub NA Premier Season 1 – 2e place",
+    sousTitre:   "Finale perdue 0-3 contre CE",
+    type:        "Ligue",
+    category:    "ONLINE",
+    jeu:         "lol",
+    cashprize:   cad(500),
+    badge:       "2e place",
+    description:
+      "Première saison de la NA Premier d'ESClub : DME se hisse jusqu'en finale le 15 décembre 2026 avant de s'incliner 0-3 face à CE. Roster : Karsiak, yuu13, Moss, Melke, Redemption.",
+  },
+  {
+    id:          "acl-summer-2026-champions",
+    titre:       "Aegis Challengers League Summer 2026 – Champions",
+    sousTitre:   "Finale gagnée 3-0 contre 9LE",
+    type:        "Ligue",
+    category:    "AEGIS",
+    jeu:         "lol",
+    cashprize:   cad(2880),
+    badge:       "Champions",
+    description:
+      "Le nouveau roster ACL remporte l'Aegis Challengers League Summer 2026, le Tier 2 nord-américain, sans perdre une manche en finale : 3-0 contre 9LE le 17 octobre 2026. Karsiak, yuu13, Moss, Melke et Redemption : les Crown Defenders.",
+  },
+  {
+    id:          "nacl-oq-summer-2026",
+    titre:       "NACL Summer Open Qualifier 2026 – Top 4",
+    sousTitre:   "3e-4e place, qualifiés pour le tournoi de promotion",
+    type:        "Ligue",
+    category:    "AEGIS",
+    jeu:         "lol",
+    badge:       "NACL · Qualifiés",
+    description:
+      "DME sort de l'Open Qualifier NACL de l'été 2026 dans le Top 4, en battant DR 2-0, et décroche sa place au tournoi de promotion NACL.",
+  },
 
   // ================================================================
   // LAN ÉTS 2026, LoL (derniers résultats)
@@ -355,14 +404,14 @@ const tousLesResultats: Achievement[] = [
   // ================================================================
   {
     id:          "nacl-summer-promo-2026",
-    titre:       "NACL Summer Promotion 2026 – Finalistes",
-    sousTitre:   "Éliminés en finale du tournoi de promotion NACL",
+    titre:       "NACL Summer Promotion 2026 – 3e place",
+    sousTitre:   "Dernière série perdue 2-3 contre Blue Otter",
     type:        "Ligue",
     category:    "AEGIS",
     jeu:         "lol",
-    badge:       "NACL · Finalistes",
+    badge:       "NACL · 3e",
     description:
-      "Qualifiée pour le NACL Summer Promotion Tournament 2026, DME va jusqu'en finale avant d'être éliminée, à une série des ligues officielles NACL. Le plus haut cap jamais atteint par l'organisation sur le circuit nord-américain.",
+      "Qualifiée pour le NACL Summer Promotion Tournament 2026, DME termine 3e, éliminée 2-3 par Blue Otter à une série des ligues officielles NACL. Le plus haut cap jamais atteint par l'organisation sur le circuit nord-américain.",
   },
   {
     id:          "acl-autre",
@@ -474,13 +523,18 @@ export function nettoyer(valeur: string): string {
 /** Rang numerique d'un resultat. 99 = non classe. */
 export function rangDe(item: Achievement): number {
   const h = nettoyer(`${item.titre} ${item.badge ?? ""} ${item.sousTitre}`).toLowerCase();
-  if (h.includes("1re") || h.includes("1er") || h.includes("1st") || h.includes("champion")) return 1;
-  if (h.includes("2e") || h.includes("2nd") || h.includes("finaliste")) return 2;
-  if (h.includes("3e") || h.includes("3rd") || h.includes("podium")) return 3;
-  if (h.includes("top 8")) return 8;
-  if (h.includes("top 18")) return 18;
-  if (h.includes("top 38")) return 38;
-  if (h.includes("top 256")) return 256;
+  if (h.includes("champion")) return 1;
+  /* Un ordinal entier (« 3e », « 12e », « 1st ») et non une sous-chaine :
+     « 12e sur 24 » n'est pas une 2e place. */
+  const ordinal = h.match(/(?:^|\D)(\d+)(?:re|er|e|st|nd|rd|th)\b/);
+  if (ordinal) return Number(ordinal[1]);
+  const top = h.match(/top (\d+)/);
+  if (top) return Number(top[1]);
+  // « demi-finaliste » et « quart de finaliste » contiennent « finaliste ».
+  if (h.includes("demi-finaliste")) return 4;
+  if (h.includes("quart de finaliste")) return 8;
+  if (h.includes("finaliste")) return 2;
+  if (h.includes("podium")) return 3;
   return 99;
 }
 

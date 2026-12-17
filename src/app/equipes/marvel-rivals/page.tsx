@@ -32,7 +32,7 @@ export default function MarvelRivalsPage() {
         fr: "Top 256 Americas trois saisons consécutives. Sept profils, rôles définis, hero pools profonds. Objectif playoffs.",
         en: "Top 256 Americas three consecutive seasons. Seven profiles, defined roles, deep hero pools. Playoff objective.",
       }}
-      heroImage="/medias/commun/banner-marvelrivals.png"
+      image={{ src: "/medias/commun/banner-marvelrivals.webp", alt: "Marvel Rivals" }}
       stats={[
         { value: "TOP", label: { fr: "256 Americas", en: "256 Americas" } },
         { value: "07",  label: { fr: "Joueurs",      en: "Players" } },

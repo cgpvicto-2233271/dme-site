@@ -1,10 +1,11 @@
 "use client";
 
+import { EntetePage } from "@/components/arene/entete";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLang, type Lang } from "@/components/LanguageContext";
-import { fadeUp, stagger, viewport } from "@/lib/motion";
+import { fadeUp, viewport } from "@/lib/motion";
 
 type Copy = { fr: string; en: string };
 
@@ -68,18 +69,15 @@ export function SocialClient() {
 
   return (
     <div className="min-h-screen text-[color:var(--t-1)]">
-      <section className="shell pb-14 pt-[clamp(8rem,16vh,10rem)]">
-        <motion.div variants={stagger(0.08, 0.05)} initial="hidden" animate="visible" className="max-w-[48rem]">
-          <motion.h1 variants={fadeUp(0, 20)} className="h-display">
-            {lang === "en" ? "Follow DME." : "Suivre DME."}
-          </motion.h1>
-          <motion.p variants={fadeUp(0, 20)} className="lede mt-6">
-            {lang === "en"
-              ? "Everything starts on our Discord. The other channels carry what happens there."
-              : "Tout commence sur notre Discord. Les autres canaux prolongent ce qui s'y passe."}
-          </motion.p>
-        </motion.div>
-      </section>
+      <EntetePage
+        ligne={lang === "en" ? "Community" : "Communauté"}
+        titre={lang === "en" ? "Follow DME." : "Suivre DME."}
+        texte={
+          lang === "en"
+            ? "Everything starts on our Discord. The other channels carry what happens there."
+            : "Tout commence sur notre Discord. Les autres canaux prolongent ce qui s'y passe."
+        }
+      />
 
       <section className="shell pb-[clamp(4.5rem,9vw,8rem)]">
         <Reveal>
@@ -88,11 +86,11 @@ export function SocialClient() {
             target="_blank"
             rel="noopener noreferrer"
             className="surface lift group relative flex flex-wrap items-end justify-between gap-8 overflow-hidden p-6 md:p-10"
-            style={{ background: "linear-gradient(135deg, rgba(225,25,45,0.18), rgba(13,13,13,1) 55%)" }}
+            style={{ background: "radial-gradient(70% 90% at 0% 100%, rgba(225,25,45,0.24), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.04), transparent 40%), #0c0b0b" }}
           >
             <div className="max-w-[46rem]">
-              <p className="text-[15px] font-semibold text-[color:var(--red-lift)]">{lang === "en" ? "Main channel" : "Canal principal"}</p>
-              <h2 className="h-section mt-3">{DISCORD.nom}</h2>
+              <p className="ligne ligne-red">{lang === "en" ? "Main channel" : "Canal principal"}</p>
+              <h2 className="monument monument-lg mt-4">{DISCORD.nom}</h2>
               <p className="lede mt-4">{pick(DISCORD.desc, lang)}</p>
             </div>
             <span className="pill">
@@ -102,7 +100,7 @@ export function SocialClient() {
           </a>
         </Reveal>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:mt-4 lg:grid-cols-5 lg:gap-4">
+        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-8 lg:grid-cols-5 lg:gap-6">
           {CANAUX.map((c, i) => (
             <Reveal key={c.nom} delay={i * 0.05}>
               <a href={c.url} target="_blank" rel="noopener noreferrer" className="surface lift group flex h-full flex-col p-6">

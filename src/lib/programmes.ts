@@ -11,12 +11,12 @@ export type Programme = {
   roster: string;
   circuit: Copy;
   joueurs: string[];
-  /** Affiche du roster. Absente : la carte se rabat sur un aplat de marque. */
-  image?: string;
-  /** Recadrage de l'affiche dans les cartes (object-position). */
+  /** Logo officiel du jeu (fond transparent). Absent : logotype ecrit. */
+  logo?: string;
+  /** Photo ou visuel du roster pour les cartes. */
+  photo: string;
+  /** Cadrage de la photo dans les cartes (object-position). */
   cadrage?: string;
-  /** Agrandissement de l'affiche dans son cadre, pour sortir le texte du champ. */
-  zoom?: number;
   nouveau?: boolean;
 };
 
@@ -27,10 +27,10 @@ export const PROGRAMMES: Programme[] = [
     court: "LoL",
     roster: "DME ACL",
     circuit: { fr: "Aegis Challengers League", en: "Aegis Challengers League" },
-    joueurs: ["Karsiak", "yuu13", "Moss", "Melke", "winter"],
-    image: "/medias/lol/roster-acl.webp",
-    cadrage: "50% 3%",
-    zoom: 1.08,
+    joueurs: ["Karsiak", "yuu13", "Moss", "Melke", "Redemption"],
+    logo: "/medias/commun/lol-logo.webp",
+    photo: "/medias/lan/ets-2026-equipe.webp",
+    cadrage: "50% 35%",
   },
   {
     href: "/equipes/valorant",
@@ -39,7 +39,8 @@ export const PROGRAMMES: Programme[] = [
     roster: "DME Contenders",
     circuit: { fr: "Valorant Contenders", en: "Valorant Contenders" },
     joueurs: ["Mega", "Alex", "Tchoupi", "Volta", "Libelulle", "Oormy"],
-    image: "/medias/valorant/roster-contenders.webp",
+    logo: "/medias/commun/logo-valorant2.webp",
+    photo: "/medias/valorant/roster-contenders.webp",
     cadrage: "50% 45%",
   },
   {
@@ -49,9 +50,18 @@ export const PROGRAMMES: Programme[] = [
     roster: "DME CS2",
     circuit: { fr: "ESEA Main · Saison 59", en: "ESEA Main · Season 59" },
     joueurs: ["VilePickle", "1Grmz", "Coldzy", "Tao", "donPepito"],
-    image: "/medias/cs2/roster-cs2.webp",
-    cadrage: "50% 69%",
-    zoom: 1.1,
+    photo: "/medias/cs2/roster-cs2.webp",
+    cadrage: "50% 60%",
     nouveau: true,
   },
 ];
+
+/* Le cinq des Crown Defenders, champions de l'ACL Summer 2026 et finalistes
+   de la NA Premier S1. Ordre et roles : affiche officielle « Crown Defenders ». */
+export const CINQ_ACL = [
+  { role: "Top", nom: "Karsiak" },
+  { role: "Jungle", nom: "yuu13" },
+  { role: "Mid", nom: "Moss" },
+  { role: "ADC", nom: "Melke" },
+  { role: "Support", nom: "Redemption" },
+] as const;

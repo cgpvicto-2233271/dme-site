@@ -37,8 +37,7 @@ export default function CounterStrikePage() {
         fr: "Un roster canadien pour notre entrée en Counter-Strike 2. Objectif : ESEA Main saison 59 dès le 5 octobre, puis Advanced. Avec League of Legends et Valorant, DME couvre maintenant le MOBA et le FPS.",
         en: "A Canadian roster for our entry into Counter-Strike 2. Target: ESEA Main season 59 from October 5, then Advanced. With League of Legends and Valorant, DME now covers both MOBA and FPS.",
       }}
-      heroImage="/medias/cs2/roster-cs2.webp"
-      heroRatio="4 / 5"
+      image={{ src: "/medias/cs2/roster-cs2.webp", alt: "Le roster CS2 de DME" }}
       stats={[
         { value: "05", label: { fr: "Joueurs", en: "Players" } },
         { value: "S59", label: { fr: "ESEA Main", en: "ESEA Main" } },
